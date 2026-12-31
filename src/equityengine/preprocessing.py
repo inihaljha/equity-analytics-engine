@@ -50,7 +50,10 @@ def dates(values: pd.Series) -> pd.Series:
     return pd.to_datetime(values, format="%Y-%m-%d").dt.date
 
 
-def normalize(path: Path, symbols: list[str]) -> pd.DataFrame:
+def session_rows(
+    path: Path, symbols: list[str], *, review_isins: set[str] | None = None
+) -> pd.DataFrame:
+    """Check one UDiFF session, keeping parallel series for identity review only."""
     raw = table(path)
     require(raw, [*FIELDS, "Sgmt", "Src"])
     if (
@@ -59,16 +62,31 @@ def normalize(path: Path, symbols: list[str]) -> pd.DataFrame:
         or not (raw.Sgmt.eq("CM") & raw.Src.eq("NSE")).all()
     ):
         raise ValueError("Expected a single NSE CM trading date")
-    bars = raw.loc[
-        raw.SctySrs.eq("EQ") & raw.TckrSymb.isin(symbols), list(FIELDS)
-    ].rename(columns=FIELDS)
+    selected = raw.TckrSymb.isin(symbols)
+    if review_isins is None:
+        selected &= raw.SctySrs.eq("EQ")
+    else:
+        selected |= raw.ISIN.isin(review_isins)
+    bars = raw.loc[selected, list(FIELDS)].rename(columns=FIELDS)
+    if review_isins is not None:
+        bars["source_row"] = bars.index + 1
     if bars.empty:
         raise ValueError("No pilot EQ rows")
     bars["date"] = dates(bars.date)
+    bars["source_sha256"] = path.parent.name
+    return bars
+
+
+def numeric_bars(rows: pd.DataFrame) -> pd.DataFrame:
+    """Convert only the selected series to the EQ price and share schema."""
+    bars = rows.copy()
     for field in PRICES:
         bars[field] = pd.to_numeric(bars[field], errors="raise").astype(float)
     if not bars.volume.str.fullmatch("[0-9]+").all():
         raise ValueError("Expected nonnegative integer volume")
     bars["volume"] = bars.volume.map(int).astype("int64")
-    bars["source_sha256"] = path.parent.name
     return bars
+
+
+def normalize(path: Path, symbols: list[str]) -> pd.DataFrame:
+    return numeric_bars(session_rows(path, symbols))

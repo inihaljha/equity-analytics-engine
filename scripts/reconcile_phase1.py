@@ -9,8 +9,10 @@ from pathlib import Path
 
 import pandas as pd
 
+from equityengine.events import classify
 from equityengine.ingestion import table
 from equityengine.preprocessing import normalize, universe
+from equityengine.sessions import validate_calendar
 from equityengine.validation import validate
 
 CA = Path("data/ca_validation")
@@ -122,6 +124,7 @@ def coverage() -> None:
     ]
     if sorted(r[0][:10] for r in candles("nifty.json")) != expected:
         raise ValueError("Calendar discrepancy")
+    validate_calendar(expected)
     symbols = universe(Path("config/universe.yaml"))
     bars = pd.concat(
         [
@@ -163,7 +166,16 @@ def coverage() -> None:
             events.append(event)
             if "dividend" not in event["subject"].lower():
                 print(s, event["exDate"], event["subject"])
-    print(len(events), "event records")
+    bonus = [
+        e for e in events if e["symbol"] == "HDFCBANK" and e["exDate"] == "26-Aug-2025"
+    ]
+    if len(bonus) != 1 or classify(bonus[0]["subject"]) != ("bonus", 1, 2):
+        raise ValueError("HDFCBANK bonus classification mismatch")
+    print(
+        len(events),
+        "event records",
+        pd.Series([classify(e["subject"])[0] for e in events]).value_counts().to_dict(),
+    )
 
 
 if __name__ == "__main__":
