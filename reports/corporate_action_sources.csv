@@ -1,0 +1,16 @@
+file,sha256,url
+20190305.zip,cd73956f2934e4395afd6b7849845b8bd4b6fffcdb1f3e28fca8a54f46d648f3,https://archives.nseindia.com/content/historical/EQUITIES/2019/MAR/cm05MAR2019bhav.csv.zip
+20190306.zip,cce82e86f2388e48dde19ea8d742c20e233553e74a64c9cf5b4af16af2b136e4,https://archives.nseindia.com/content/historical/EQUITIES/2019/MAR/cm06MAR2019bhav.csv.zip
+20241202.zip,d242e63a5ff881a0c55e0cb0b5e7074968cfe8fad2ceeb524760e577c37e1a11,https://archives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_20241202_F_0000.csv.zip
+20241203.zip,0446376b72da06500a17c661e9c6348e882db32d8f21e06a108361054d7eefaa,https://archives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_20241203_F_0000.csv.zip
+20260113.zip,ba560bc4cf93db0093bd175b0529efd25bd61f5c5a449a446baf8f15bbd81c9f,https://archives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_20260113_F_0000.csv.zip
+20260114.zip,34406201a0ca21719df49b03bbd501a3a9bac82766cf1570a5b3886aac268c06,https://archives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_20260114_F_0000.csv.zip
+CMPT65280.pdf,e7f28a61cfbd5feb53ac55594c3fbbf3d5e3564a1e885f63d21451ddfb2f1e7c,https://archives.nseindia.com/content/circulars/CMPT65280.pdf
+CMPT72103.pdf,9c26fa1925c2bf153dfb00d978f5ce5858538ed765046e13e06049215abb39ab,https://archives.nseindia.com/content/circulars/CMPT72103.pdf
+KOTAK2026.json,450f814e8b19fce83136da0d50766c7852f01a9d897e7486b6d188643bf2c7d8,https://www.nseindia.com/api/corporates-corporateActions?index=equities&symbol=KOTAKBANK&from_date=12-01-2026&to_date=16-01-2026
+KOTAKBANK.json,addfa69669804ec6d3c4c0bc6ea154467e06f0e3768f5f6476a3ddb6c80104f2,https://query1.finance.yahoo.com/v8/finance/chart/KOTAKBANK.NS?period1=1768176000&period2=1768521600&interval=1d&events=splits
+WIPRO.json,be994acd6825a69197ed5a706538690b38dae08d041ec18cc38de7cdff03e8a3,https://query1.finance.yahoo.com/v8/finance/chart/WIPRO.NS?period1=1548979200&period2=1733356800&interval=1d&events=splits
+WIPRO2019.pdf,bfb20e45972a1a516d94f1031f45cbea7efcd8a4ff584f580b3bc713a5bf9e12,https://archives.nseindia.com/corporate/listcontract1_18012019164011_WIPRO_Outcome_164.pdf
+WIPRO2024.json,623a9454cec835d09324777e8045c6cc89abf978843c758aed9fbcbea5466b4a,https://www.nseindia.com/api/corporates-corporateActions?index=equities&symbol=WIPRO&from_date=01-12-2024&to_date=05-12-2024
+actions.json,cfba455f8474a26b617890f4c3573348714450ec0727ddb6da12bad926a91569,https://www.nseindia.com/api/corporates-corporateActions?index=equities&symbol=WIPRO&from_date=01-03-2019&to_date=10-03-2019
+20190301.zip,e63dbc15c0fb33c3267859f62c7c64ab5a5de3e3648fcdab490ac3e525c2cbf6,https://archives.nseindia.com/content/historical/EQUITIES/2019/MAR/cm01MAR2019bhav.csv.zip
