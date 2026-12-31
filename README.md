@@ -25,13 +25,15 @@ Local names for June 19, 20 and 23 of 2025 were 20250619.zip, alternate.zip and 
 
 The local smoke test produced 60 rows and zero gaps. All 60 date, symbol, ISIN and OHLCV tuples matched the source files in both storage formats. Reversed input order reused the snapshot. The three dates are an explicit test window. For other periods supply an independent exchange session calendar including special sessions and excluding holidays. The program cannot identify omitted calendar dates.
 
+See [Phase 1 technical audit](reports/phase1-audit.md) for validation evidence and open issues.
+
 ## Pipeline
 
 - cli.py orchestrates one complete batch per invocation. Supply all files for the desired window each time. Override --root data or --config config/universe.yaml as needed.
 - ingestion.py preserves each input under raw/<SHA256>/<filename> before parsing. Accept UTF-8 CSV or ZIP with one CSV up to 50 MB uncompressed. Structural errors reject the batch. Archived invalid files remain available for diagnosis.
 - preprocessing.py checks TradDt, Sgmt CM and Src NSE, then selects configured TckrSymb and SctySrs EQ. Each file must have one trading date and at least one pilot row. OpnPric, HghPric, LwPric and ClsPric become float64 INR prices. TtlTradgVol becomes int64 shares. ISIN and source_sha256 retain identity and lineage.
 - validation.py rejects duplicate date/symbol keys, malformed ISIN syntax, unexpected dates, nonpositive or nonfinite prices, inconsistent ranges and invalid volume. Zero volume is retained. Missing calendar/symbol pairs generate warnings and a separate table. No prices are filled. Investigate suspensions, listings and symbol changes manually.
-- storage.py stages Parquet tables, a DuckDB copy and manifest.json before publishing under processed/<manifest hash>. Inputs, names, versions and method determine identity. Treat published folders as immutable. Bump the package version when processing logic changes. Use one writer per root. Preserve the Git revision alongside research results.
+- storage.py stages Parquet tables, a DuckDB copy and manifest.json before publishing under processed/<manifest hash>. Inputs, names, versions, package source hashes and method determine identity. Reuse checks the manifest and file hashes in checksums.json. Treat published folders as immutable. Bump the package version when processing logic changes. Use one writer per root. Preserve the Git revision alongside research results.
 - Query market.duckdb with SELECT * FROM raw_prices ORDER BY date, symbol or SELECT * FROM missing_sessions. Matching Parquet files have the same table names. Data and local environments are excluded from Git.
 
 ## Optional adjustments
@@ -40,6 +42,6 @@ Pass --actions actions.csv with this header
 
     symbol,ex_date,kind,old_shares,new_shares,source
 
-Use ISO dates, split or bonus, positive integer holdings before and after the event (total shares after, including existing holdings), and an exchange notice URL or document reference. One event per symbol per session. Supply only increasing ratios inside the calendar. The original ledger is archived and corporate_actions records its contents. For each earlier bar multiply OHLC by the product of applicable old/new ratios. Ex-date prices are unchanged for that event. Volume stays raw. Only runs with a ledger produce adjusted_prices with price_factor.
+Use ISO dates, split or bonus, positive integer holdings before and after the event (total shares after, including existing holdings), and an exchange notice URL or document reference. One event per symbol per session. Supply only increasing ratios inside the calendar. The original ledger is archived and corporate_actions records its contents. For each earlier bar multiply OHLC by the product of applicable old/new ratios. Ex-date prices are unchanged for that event. Adjusted volume equals raw volume divided by the cumulative price factor, in fractional share equivalents. Raw volume remains integer in raw_prices. Actions later than the last observed bar for that symbol are rejected. Only runs with a ledger produce adjusted_prices with price_factor.
 
 This method is experimental. Synthetic tests check arithmetic only. Sources and ledger completeness are not authenticated. Verify actual ex-dates, ratios and reference prices independently before research. Dividends, rights, mergers, reverse splits and identifier changes are unsupported. No point-in-time membership or total-return history is provided.
