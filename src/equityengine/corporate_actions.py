@@ -6,7 +6,7 @@ import pandas as pd
 from .ingestion import require
 from .preprocessing import PRICES, dates
 
-METHOD = "Multiply pre-ex-date OHLC by old shares / total new shares. Volume unchanged. Unverified."
+METHOD = "Multiply pre-ex-date OHLC by old shares / total new shares. Divide raw volume by the same cumulative price factor. Unverified."
 
 
 def adjust(
@@ -36,11 +36,18 @@ def adjust(
             for x in [event.old_shares, event.new_shares]
         ) or int(event.new_shares) <= int(event.old_shares):
             raise ValueError("Expected increased share count")
-        mask = (result.symbol == event.symbol) & (result.date < event.ex_date)
+        selected = result.symbol == event.symbol
+        if not (selected & (result.date >= event.ex_date)).any():
+            raise ValueError(f"Action beyond observed history for {event.symbol}")
+        mask = selected & (result.date < event.ex_date)
         result.loc[mask, "price_factor"] *= int(event.old_shares) / int(
             event.new_shares
         )
     result[PRICES] = result[PRICES].mul(result.price_factor, axis=0)
     if not (np.isfinite(result[PRICES]) & result[PRICES].gt(0)).all().all():
         raise ValueError("Invalid adjusted prices")
+    # Share equivalents can be fractional for non-integral bonus ratios.
+    result["volume"] = bars.volume / result.price_factor
+    if not np.isfinite(result.volume).all():
+        raise ValueError("Invalid adjusted volume")
     return result

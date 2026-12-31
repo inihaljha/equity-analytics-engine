@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import hashlib
 import logging
 import platform
 import zipfile
@@ -46,6 +47,10 @@ def build(
         frames["adjusted_prices"] = adjust(bars, ledger, sessions)
         frames["corporate_actions"] = ledger
     manifest = {
+        "source_sha256": {
+            p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(Path(__file__).parent.glob("*.py"))
+        },
         "inputs": {k: p.relative_to(raw).as_posix() for k, p in inputs.items()},
         "bhavcopies": [p.relative_to(raw).as_posix() for p in paths],
         "rows": len(bars),
