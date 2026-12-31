@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "equityengine"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = ["numpy==2.2.6", "pandas==2.3.0", "duckdb==1.3.1", "pyarrow==20.0.0", "PyYAML==6.0.2"]
+
+[project.scripts]
+equityengine = "equityengine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
